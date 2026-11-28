@@ -1,4 +1,5 @@
 package xox.labvorty.guided;
 
-public class GuidedPlatform {
+public interface GuidedPlatform {
+    boolean isModLoaded(String modId);
 }

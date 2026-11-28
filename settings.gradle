@@ -12,3 +12,12 @@ rootProject.name = 'guided'
 include 'common'
 include 'fabric'
 include 'neoforge'
+
+def vortyLibPath = System.getenv("VORTYLIB_PATH") ?: "../vortylib-1.21.1"
+includeBuild(vortyLibPath) {
+    dependencySubstitution {
+        substitute module("xox.labvorty.vortylib:vortylib-common") using project(":common")
+        substitute module("xox.labvorty.vortylib:vortylib-fabric") using project(":fabric")
+        substitute module("xox.labvorty.vortylib:vortylib-neoforge") using project(":neoforge")
+    }
+}

@@ -10,7 +10,7 @@ import xox.labvorty.guided.neoforge.init.GuidedItems;
 @Mod(GuidedMod.MOD_ID)
 public final class GuidedModNeoForge {
     public GuidedModNeoForge(IEventBus modEventBus, ModContainer modContainer) {
-        GuidedMod.init();
+        GuidedMod.init(new GuidedNeoForgePlatform());
         GuidedItems.register(modEventBus);
         GuidedDataComponents.register(modEventBus);
     }

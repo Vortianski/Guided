@@ -8,7 +8,7 @@ import xox.labvorty.guided.fabric.init.GuidedItems;
 public final class GuidedModFabric implements ModInitializer {
     @Override
     public void onInitialize() {
-        GuidedMod.init();
+        GuidedMod.init(new GuidedFabricPlatform());
         GuidedDataComponents.register();
         GuidedItems.register();
     }

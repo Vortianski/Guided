@@ -1,5 +1,5 @@
 name: "Suggestion"
-description: Suggest a new idea for Weaver’s Paradise
+description: Suggest a new idea for Guided
 title: "[Suggestion]: "
 labels: [enhancement]
 
@@ -10,10 +10,11 @@ body:
       label: "Type of suggestion"
       description: "Select what category your suggestion fits into"
       options:
-        - New material
-        - New dye
-        - New crafting station
-        - Gameplay mechanic
+        - New page
+        - New data provider
+        - New book type
+        - New parameter
+        - Compatibility
         - Other
     validations:
       required: true
