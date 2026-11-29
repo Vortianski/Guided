@@ -112,7 +112,7 @@ public final class PreviewPages {
             ItemStack stack = ItemStack.CODEC.parse(minecraft.level.registryAccess().createSerializationContext(JsonOps.INSTANCE), definition.get("stack")).getOrThrow();
             float base = Math.min(width, height) * (flag(definition, "huge", false) ? 0.62f : 0.40f);
             preview(graphics, definition, x, y, width, height, base, rotates(definition), () -> {
-                minecraft.getItemRenderer().renderStatic(stack, ItemDisplayContext.GUI, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, graphics.pose(), graphics.bufferSource(), minecraft.level, 0);
+                minecraft.getItemRenderer().renderStatic(stack, ItemDisplayContext.NONE, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, graphics.pose(), graphics.bufferSource(), minecraft.level, 0);
             });
             return;
         }

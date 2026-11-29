@@ -208,17 +208,58 @@ public class BookScreen extends Screen {
                     int py = top + 12;
                     int pw = pageWidth(w);
                     int ph = bottom - top - 24;
-                    if (p.definition().has("title") && p.definition().get("title").getAsBoolean()) {
-                        String name = Component.translatable(reading.name()).getString();
-                        float scale = Math.min(1.0F, pw / (float)Math.max(1, font.width(name)));
-                        g.pose().pushPose();
-                        g.pose().translate(px + pw / 2.0F, py, 0);
-                        g.pose().scale(scale, scale, 1);
-                        g.drawString(font, name, -font.width(name) / 2, 0, -13097191, false);
-                        g.pose().popPose();
-                        g.blitSprite(ResourceLocation.parse(texture("divider_texture", "guided:page/divider")), px, py + 11, pw, 5);
-                        py += 18;
-                        ph -= 18;
+                    if (p.definition().has("title")) {
+                        JsonElement title = p.definition().get("title");
+                        String name = "";
+
+                        if (title.isJsonPrimitive()) {
+                            if (title.getAsJsonPrimitive().isBoolean()) {
+                                if (title.getAsBoolean()) {
+                                    name = Component.translatable(
+                                            reading.name()
+                                    ).getString();
+                                }
+                            } else if (title.getAsJsonPrimitive().isString()) {
+                                name = Component.translatable(
+                                        title.getAsString()
+                                ).getString();
+                            }
+                        }
+
+                        if (!name.isEmpty()) {
+                            float scale = Math.min(
+                                    1.0F,
+                                    pw / (float) Math.max(1, font.width(name))
+                            );
+
+                            g.pose().pushPose();
+                            g.pose().translate(px + pw / 2.0F, py, 0);
+                            g.pose().scale(scale, scale, 1);
+
+                            g.drawString(
+                                    font,
+                                    name,
+                                    -font.width(name) / 2,
+                                    0,
+                                    0xFF382719,
+                                    false
+                            );
+
+                            g.pose().popPose();
+
+                            g.blitSprite(
+                                    ResourceLocation.parse(
+                                            texture("divider_texture", "guided:page/divider")
+                                    ),
+                                    px,
+                                    py + 11,
+                                    pw,
+                                    5
+                            );
+
+                            py += 18;
+                            ph -= 18;
+                        }
                     }
                     if (ph > 0) {
                         PageRenderContext context = new PageRenderContext(g, font, style, px, py, pw, ph, mx, my, delta, pageActions);
