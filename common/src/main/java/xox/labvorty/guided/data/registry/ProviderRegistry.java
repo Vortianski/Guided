@@ -71,5 +71,8 @@ public class ProviderRegistry {
         register(ResourceLocation.parse("guided:advancement"), new AdvancementProvider());
         register(ResourceLocation.parse("guided:item"), new ItemProvider());
         register(ResourceLocation.parse("guided:stat"), new StatisticsProvider());
+        register(ResourceLocation.parse("guided:modid"), new ModLoadedProvider());
+        register(ResourceLocation.parse("guided:game_mode"), new GameModeProvider());
+        register(ResourceLocation.parse("guided:hardcore"), new HardcoreProvider());
     }
 }
