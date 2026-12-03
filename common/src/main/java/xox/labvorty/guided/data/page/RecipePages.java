@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.*;
 import xox.labvorty.guided.data.style.StyleDefinition;
 
 import java.util.Set;
@@ -23,6 +24,11 @@ public final class RecipePages {
             "guided:smelting",
             "guided:smoking",
             "guided:blasting",
+            "guided:registry_shaped_crafting",
+            "guided:registry_shapeless_crafting",
+            "guided:registry_smelting",
+            "guided:registry_blasting",
+            "guided:registry_smoking",
             "guided:recipe_list"
     );
 
@@ -63,7 +69,9 @@ public final class RecipePages {
             return;
         }
 
-        boolean crafting = type.endsWith("crafting");
+        boolean registry = type.startsWith("registry_");
+        String renderType = registry ? type.substring("registry_".length()) : type;
+        boolean crafting = renderType.endsWith("crafting");
 
         scale = Math.min(width / 100.0F, height / 70.0F);
 
@@ -80,8 +88,8 @@ public final class RecipePages {
             graphics.pose().scale(scale, scale, 1);
 
             ResourceLocation texture = textureResolver.apply(
-                    type + "_texture",
-                    "guided:page/recipes/" + type
+                    renderType + "_texture",
+                    "guided:page/recipes/" + renderType
             );
 
             if (style != null) {
@@ -90,22 +98,197 @@ public final class RecipePages {
                 graphics.blitSprite(texture, 0, 0, 100, 70);
             }
 
-            if (crafting) {
-                if (type.equals("shaped_crafting")) {
-                    renderShapedCrafting(graphics, definition);
-                } else {
-                    renderShapelessCrafting(graphics, definition);
-                }
+            ItemStack result = null;
+
+            if (registry) {
+                result = renderRegistryRecipe(graphics, font, definition, type);
             } else {
-                renderCooking(graphics, font, definition, type);
+                if (renderType.equals("shaped_crafting")) {
+                    renderShapedCrafting(graphics, definition);
+                } else if (renderType.equals("shapeless_crafting")) {
+                    renderShapelessCrafting(graphics, definition);
+                } else {
+                    renderCooking(graphics, font, definition, renderType);
+                }
             }
 
-            draw(graphics, definition.get("result"), 80, 24);
+            if (registry) {
+                drawStack(graphics, result, 80, 24);
+            } else {
+                draw(graphics, definition.get("result"), 80, 24);
+            }
 
             graphics.flush();
         } finally {
             graphics.pose().popPose();
         }
+    }
+
+    private ItemStack renderRegistryRecipe(
+            GuiGraphics graphics,
+            Font font,
+            JsonObject definition,
+            String type
+    ) {
+        Minecraft minecraft = Minecraft.getInstance();
+
+        if (minecraft.level == null || !definition.has("recipe")) {
+            return ItemStack.EMPTY;
+        }
+
+        ResourceLocation recipeId;
+
+        try {
+            recipeId = ResourceLocation.parse(
+                    definition.get("recipe").getAsString()
+            );
+        } catch (RuntimeException exception) {
+            return ItemStack.EMPTY;
+        }
+
+        RecipeHolder<?> holder = minecraft.level.getRecipeManager()
+                .byKey(recipeId)
+                .orElse(null);
+
+        if (holder == null) {
+            return ItemStack.EMPTY;
+        }
+
+        Recipe<?> recipe = holder.value();
+
+        switch (type) {
+            case "registry_shaped_crafting" -> {
+                if (!(recipe instanceof ShapedRecipe shapedRecipe)) {
+                    return ItemStack.EMPTY;
+                }
+
+                var ingredients = shapedRecipe.getIngredients();
+
+                for (int row = 0; row < Math.min(3, shapedRecipe.getHeight()); row++) {
+                    for (int column = 0; column < Math.min(3, shapedRecipe.getWidth()); column++) {
+                        int index = row * shapedRecipe.getWidth() + column;
+
+                        if (index >= ingredients.size()) {
+                            continue;
+                        }
+
+                        drawIngredient(
+                                graphics,
+                                ingredients.get(index),
+                                4 + column * 17,
+                                8 + row * 17
+                        );
+                    }
+                }
+            }
+
+            case "registry_shapeless_crafting" -> {
+                if (!(recipe instanceof ShapelessRecipe shapelessRecipe)) {
+                    return ItemStack.EMPTY;
+                }
+
+                var ingredients = shapelessRecipe.getIngredients();
+
+                for (int index = 0; index < Math.min(9, ingredients.size()); index++) {
+                    int column = index % 3;
+                    int row = index / 3;
+
+                    drawIngredient(
+                            graphics,
+                            ingredients.get(index),
+                            4 + column * 17,
+                            8 + row * 17
+                    );
+                }
+            }
+
+            case "registry_smelting",
+                 "registry_blasting",
+                 "registry_smoking" -> {
+
+                if (!(recipe instanceof AbstractCookingRecipe cookingRecipe)) {
+                    return ItemStack.EMPTY;
+                }
+
+                if (type.equals("registry_smelting")
+                        && recipe.getType() != RecipeType.SMELTING) {
+                    return ItemStack.EMPTY;
+                }
+
+                if (type.equals("registry_blasting")
+                        && recipe.getType() != RecipeType.BLASTING) {
+                    return ItemStack.EMPTY;
+                }
+
+                if (type.equals("registry_smoking")
+                        && recipe.getType() != RecipeType.SMOKING) {
+                    return ItemStack.EMPTY;
+                }
+
+                drawIngredient(
+                        graphics,
+                        cookingRecipe.getIngredients().getFirst(),
+                        21,
+                        24
+                );
+
+                String time = cookingRecipe.getCookingTime() + "t";
+
+                graphics.drawString(
+                        font,
+                        time,
+                        58 - font.width(time) / 2,
+                        56,
+                        0xff60482e,
+                        false
+                );
+            }
+
+            default -> {
+                return ItemStack.EMPTY;
+            }
+        }
+
+        return recipe.getResultItem(minecraft.level.registryAccess());
+    }
+
+    private void drawIngredient(
+            GuiGraphics graphics,
+            Ingredient ingredient,
+            int x,
+            int y
+    ) {
+        ItemStack[] stacks = ingredient.getItems();
+
+        if (stacks.length == 0) {
+            return;
+        }
+
+        drawStack(graphics, stacks[0], x, y);
+    }
+
+    private void drawStack(
+            GuiGraphics graphics,
+            ItemStack stack,
+            int x,
+            int y
+    ) {
+        if (stack == null || stack.isEmpty()) {
+            return;
+        }
+
+        Minecraft minecraft = Minecraft.getInstance();
+
+        if (tooltips
+                && mouseX >= originX + x * scale
+                && mouseX < originX + (x + 16) * scale
+                && mouseY >= originY + y * scale
+                && mouseY < originY + (y + 16) * scale) {
+            hovered = stack;
+        }
+
+        graphics.renderItem(stack, x, y);
+        graphics.renderItemDecorations(minecraft.font, stack, x, y);
     }
 
     private void renderRecipeList(
@@ -141,9 +324,26 @@ public final class RecipePages {
                 (Util.getMillis() / 50 / interval) % recipes.size()
         );
 
-        JsonObject selectedRecipe = recipes.get(selectedIndex)
-                .getAsJsonObject()
-                .deepCopy();
+        JsonElement selectedElement = recipes.get(selectedIndex);
+        JsonObject selectedRecipe;
+
+        if (isRegistryRecipe(recipeType)) {
+            selectedRecipe = new JsonObject();
+
+            if (selectedElement.isJsonPrimitive()) {
+                selectedRecipe.add("recipe", selectedElement);
+            } else if (selectedElement.isJsonObject()) {
+                selectedRecipe = selectedElement.getAsJsonObject().deepCopy();
+            } else {
+                return;
+            }
+        } else {
+            if (!selectedElement.isJsonObject()) {
+                return;
+            }
+
+            selectedRecipe = selectedElement.getAsJsonObject().deepCopy();
+        }
 
         if (definition.has("show_tooltip")) {
             selectedRecipe.add(
@@ -162,6 +362,10 @@ public final class RecipePages {
                 width,
                 height
         );
+    }
+
+    private static boolean isRegistryRecipe(String type) {
+        return type.startsWith("guided:registry_") && RECIPE_TYPES.contains(type);
     }
 
     private void renderShapedCrafting(

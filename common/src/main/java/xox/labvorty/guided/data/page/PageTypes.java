@@ -29,7 +29,19 @@ public final class PageTypes {
             });
         }
 
-        for (String type : List.of("shaped_crafting", "shapeless_crafting", "smelting", "smoking", "blasting", "recipe_list")) {
+        for (String type : List.of(
+                "shaped_crafting",
+                "shapeless_crafting",
+                "smelting",
+                "smoking",
+                "blasting",
+                "registry_shaped_crafting",
+                "registry_shapeless_crafting",
+                "registry_smelting",
+                "registry_blasting",
+                "registry_smoking",
+                "recipe_list"
+        )) {
             String pageType = "guided:" + type;
 
             register(ResourceLocation.parse(pageType), (graphics, font, definition, x, y, width, height) -> {
@@ -52,22 +64,27 @@ public final class PageTypes {
                         renderList(graphics, font, definition, x, y, width, height, null)
         );
 
-        register(ResourceLocation.parse("guided:text"), (PageFactory) TextPage::new);
-        register(ResourceLocation.parse("guided:list"), (PageFactory) ListPage::new);
-        register(ResourceLocation.parse("guided:image"), (PageFactory) ImagePage::new);
-        register(ResourceLocation.parse("guided:gallery"), (PageFactory) GalleryPage::new);
-        register(ResourceLocation.parse("guided:multiblock"), (PageFactory) MultiblockPage::new);
-        register(ResourceLocation.parse("guided:entity"), (PageFactory) EntityPage::new);
-        register(ResourceLocation.parse("guided:itemstack"), (PageFactory) ItemstackPage::new);
-        register(ResourceLocation.parse("guided:advancement"), (PageFactory) AdvancementPage::new);
-        register(ResourceLocation.parse("guided:link"), (PageFactory) LinkPage::new);
-        register(ResourceLocation.parse("guided:empty"), (PageFactory) EmptyPage::new);
-        register(ResourceLocation.parse("guided:shaped_crafting"), (PageFactory) ShapedCraftingPage::new);
-        register(ResourceLocation.parse("guided:shapeless_crafting"), (PageFactory) ShapelessCraftingPage::new);
-        register(ResourceLocation.parse("guided:smelting"), (PageFactory) SmeltingPage::new);
-        register(ResourceLocation.parse("guided:smoking"), (PageFactory) SmokingPage::new);
-        register(ResourceLocation.parse("guided:blasting"), (PageFactory) BlastingPage::new);
-        register(ResourceLocation.parse("guided:recipe_list"), (PageFactory) RecipeListPage::new);
+        register(ResourceLocation.parse("guided:text"), TextPage::new);
+        register(ResourceLocation.parse("guided:list"), ListPage::new);
+        register(ResourceLocation.parse("guided:image"), ImagePage::new);
+        register(ResourceLocation.parse("guided:gallery"), GalleryPage::new);
+        register(ResourceLocation.parse("guided:multiblock"), MultiblockPage::new);
+        register(ResourceLocation.parse("guided:entity"), EntityPage::new);
+        register(ResourceLocation.parse("guided:itemstack"), ItemstackPage::new);
+        register(ResourceLocation.parse("guided:advancement"), AdvancementPage::new);
+        register(ResourceLocation.parse("guided:link"), LinkPage::new);
+        register(ResourceLocation.parse("guided:empty"), EmptyPage::new);
+        register(ResourceLocation.parse("guided:shaped_crafting"), ShapedCraftingPage::new);
+        register(ResourceLocation.parse("guided:shapeless_crafting"), ShapelessCraftingPage::new);
+        register(ResourceLocation.parse("guided:smelting"), SmeltingPage::new);
+        register(ResourceLocation.parse("guided:smoking"), SmokingPage::new);
+        register(ResourceLocation.parse("guided:blasting"), BlastingPage::new);
+        register(ResourceLocation.parse("guided:recipe_list"), RecipeListPage::new);
+        register(ResourceLocation.parse("guided:registry_shaped_crafting"), RegistryShapedCraftingPage::new);
+        register(ResourceLocation.parse("guided:registry_shapeless_crafting"), RegistryShapelessCraftingPage::new);
+        register(ResourceLocation.parse("guided:registry_smelting"), RegistrySmeltingPage::new);
+        register(ResourceLocation.parse("guided:registry_smoking"), RegistrySmokingPage::new);
+        register(ResourceLocation.parse("guided:registry_blasting"), RegistryBlastingPage::new);
     }
 
     private PageTypes() {
